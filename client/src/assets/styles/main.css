@@ -1,0 +1,304 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 全局样式 */
+@layer base {
+  html {
+    font-family: 'Work Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    
+    /* 移动端优化：消除 300ms 点击延迟 */
+    touch-action: manipulation;
+    
+    /* 防止 iOS 橡胶筋效果（滚动反弹） */
+    -webkit-overflow-scrolling: auto;
+    overscroll-behavior: none;
+    
+    /* 文本大小调整优化 */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  body {
+    @apply bg-primary-50 text-primary-900 min-h-screen;
+    
+    /* 移动端优化：防止过度滚动反弹 */
+    overscroll-behavior: contain;
+    
+    /* 优化触摸响应 */
+    touch-action: pan-x pan-y;
+    
+    /* 禁用长按选中文本（移动端） */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 允许输入框内选择文本 */
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-tap-highlight-color: rgba(8, 145, 178, 0.1);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', sans-serif;
+  }
+
+  /* 滚动条样式（桌面端显示，移动端隐藏） */
+  @media (min-width: 768px) {
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      @apply bg-primary-100/50 rounded-full;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      @apply bg-primary-300/60 rounded-full hover:bg-primary-400 transition-all duration-200;
+    }
+  }
+
+  /* 移动端隐藏滚动条 */
+  @media (max-width: 767px) {
+    ::-webkit-scrollbar {
+      display: none;
+    }
+    
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+  }
+}
+
+@layer components {
+  /* 卡片基础样式 */
+  .card {
+    @apply bg-white rounded-2xl shadow-soft p-4 md:p-6 transition-all duration-300;
+  }
+
+  /* 移动端卡片：减少内边距 */
+  @media (max-width: 767px) {
+    .card {
+      padding: 0.75rem;
+    }
+  }
+  
+  @media (min-width: 640px) and (max-width: 767px) {
+    .card {
+      padding: 1rem;
+    }
+  }
+
+  .card:hover {
+    @apply shadow-card-hover transform -translate-y-0.5;
+  }
+
+  /* 移动端：移除悬停变换效果（避免布局跳动） */
+  @media (max-width: 767px) {
+    .card:hover {
+      transform: none;
+      box-shadow: 0 0 20px rgba(8, 145, 178, 0.15);
+    }
+  }
+
+  /* 按钮样式 */
+  .btn {
+    @apply px-5 md:px-6 py-2.5 md:py-3 rounded-xl font-medium transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2;
+  }
+
+  /* 移动端按钮：确保触摸区域 ≥44x44px */
+  @media (max-width: 767px) {
+    .btn {
+      min-height: 44px;
+      font-size: 1rem;
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 shadow-md hover:shadow-lg;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent-500 text-white hover:bg-accent-600 active:bg-accent-700 shadow-md hover:shadow-lg;
+  }
+
+  .btn-outline {
+    @apply btn border-2 border-primary-200 text-primary-700 hover:border-primary-400 hover:bg-primary-50;
+  }
+
+  .btn-ghost {
+    @apply btn text-primary-600 hover:bg-primary-100;
+  }
+
+  /* 输入框样式 */
+  .input {
+    @apply w-full px-4 py-2.5 md:py-3 rounded-xl border-2 border-primary-200 bg-white 
+           focus:border-primary-500 focus:ring-2 focus:ring-primary-200 
+           outline-none transition-all duration-200 font-body;
+  }
+
+  /* 移动端输入框：增大字体和高度 */
+  @media (max-width: 767px) {
+    .input {
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      min-height: 48px;
+    }
+  }
+
+  /* 标签样式 */
+  .badge {
+    @apply inline-flex items-center px-2.5 md:px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap;
+  }
+
+  .badge-primary {
+    @apply badge bg-primary-100 text-primary-700;
+  }
+
+  .badge-accent {
+    @apply badge bg-accent-100 text-accent-700;
+  }
+
+  /* FAB 按钮（悬浮操作按钮） */
+  .fab {
+    @apply fixed bottom-20 md:bottom-6 right-6 w-14 h-14 rounded-full bg-accent-500 text-white 
+           shadow-lg hover:bg-accent-600 hover:shadow-xl 
+           flex items-center justify-center cursor-pointer
+           transition-all duration-300 z-50;
+           
+    /* 移动端：底部留出Tab栏空间 (bottom-20 = 80px) */
+  }
+
+  .fab:hover {
+    @apply scale-110 rotate-90;
+  }
+  
+  /* 移动端安全区域适配（iPhone X+ 底部横条） */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+@layer utilities {
+  /* 文本截断 */
+  .text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 多行文本截断 */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* 移动端触摸目标增强 */
+  @media (max-width: 767px) {
+    .touch-target {
+      @apply min-w-[44px] min-h-[44px] inline-flex items-center justify-center;
+    }
+    
+    /* 紧凑型触摸目标（用于密集操作区） */
+    .touch-target-sm {
+      @apply min-w-[36px] min-h-[36px] inline-flex items-center justify-center;
+    }
+  }
+  
+  /* 防止文字换行 */
+  .no-wrap {
+    white-space: nowrap;
+  }
+  
+  /* 允许换行但保持单词完整 */
+  .word-break {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+}
+
+/* 动画定义 */
+@layer utilities {
+  /* 淡入动画 */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  /* 缩放进入动画 */
+  .animate-scale-in {
+    animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* 滑入动画（从底部） */
+  .animate-slide-up {
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* 旋转动画（用于刷新按钮） */
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
